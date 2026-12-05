@@ -107,6 +107,12 @@ extension Double {
 }
 
 extension Date {
-    var dayLabel: String { formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day()).uppercased() }
+    var dayLabel: String {
+        formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day().locale(Locale(identifier: "tr_TR"))).trUppercased
+    }
     var shortTime: String { formatted(date: .omitted, time: .shortened) }
+}
+
+extension String {
+    var trUppercased: String { uppercased(with: Locale(identifier: "tr_TR")) }
 }
