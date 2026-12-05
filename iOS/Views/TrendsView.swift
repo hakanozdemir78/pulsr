@@ -10,14 +10,14 @@ struct TrendsView: View {
         ScrollView {
             VStack(spacing: 16) {
                 HStack {
-                    Text("Trends").font(.largeTitle.weight(.bold))
+                    Text("Trendler").font(.largeTitle.weight(.bold))
                     Spacer()
                 }
                 .padding(.top, 8)
 
-                Picker("Range", selection: $range) {
-                    Text("7 days").tag(7)
-                    Text("30 days").tag(30)
+                Picker("Aralık", selection: $range) {
+                    Text("7 gün").tag(7)
+                    Text("30 gün").tag(30)
                 }
                 .pickerStyle(.segmented)
 
@@ -26,11 +26,11 @@ struct TrendsView: View {
                 GlassCard {
                     VStack(alignment: .leading, spacing: 12) {
                         HStack {
-                            Eyebrow(text: "Strain & Recovery")
+                            Eyebrow(text: "Efor ve Toparlanma")
                             Spacer()
                             HStack(spacing: 10) {
-                                Label("Strain", systemImage: "circle.fill").foregroundStyle(Theme.strain[0])
-                                Label("Recovery", systemImage: "circle.fill").foregroundStyle(Theme.green)
+                                Label("Efor", systemImage: "circle.fill").foregroundStyle(Theme.strain[0])
+                                Label("Toparlanma", systemImage: "circle.fill").foregroundStyle(Theme.green)
                             }
                             .font(.caption2.weight(.semibold))
                             .labelStyle(DotLabelStyle())
@@ -41,7 +41,7 @@ struct TrendsView: View {
 
                 GlassCard {
                     VStack(alignment: .leading, spacing: 12) {
-                        Eyebrow(text: "Heart rate variability")
+                        Eyebrow(text: "Kalp hızı değişkenliği")
                         TrendLine(points: days.compactMap { d in d.raw.hrv.map { TrendPoint(date: d.date, value: $0) } },
                                   baseline: days.last.flatMap(Insights.hrvBaselineValue), color: Theme.green, unit: "ms")
                             .frame(height: 150)
@@ -49,18 +49,18 @@ struct TrendsView: View {
                 }
                 GlassCard {
                     VStack(alignment: .leading, spacing: 12) {
-                        Eyebrow(text: "Resting heart rate")
+                        Eyebrow(text: "Dinlenme nabzı")
                         TrendLine(points: days.compactMap { d in d.raw.restingHR.map { TrendPoint(date: d.date, value: $0) } },
-                                  baseline: days.last?.rhrBaseline?.mean, color: Theme.red, unit: "bpm")
+                                  baseline: days.last?.rhrBaseline?.mean, color: Theme.red, unit: "atım/dk")
                             .frame(height: 150)
                     }
                 }
                 GlassCard {
                     VStack(alignment: .leading, spacing: 12) {
-                        Eyebrow(text: "Sleep")
+                        Eyebrow(text: "Uyku")
                         Chart(days) { d in
                             if let asleep = d.raw.sleep?.asleep {
-                                BarMark(x: .value("Day", d.date, unit: .day), y: .value("Hours", asleep / 3600))
+                                BarMark(x: .value("Gün", d.date, unit: .day), y: .value("Saat", asleep / 3600))
                                     .foregroundStyle(LinearGradient(colors: Theme.sleep, startPoint: .bottom, endPoint: .top))
                                     .cornerRadius(4)
                             }
@@ -72,7 +72,7 @@ struct TrendsView: View {
                     NavigationLink(value: Route.bodyAge) {
                         GlassCard(tint: Theme.green) {
                             HStack {
-                                Label("Healthspan & Body Age", systemImage: "hourglass")
+                                Label("Sağlık Ömrü ve Vücut Yaşı", systemImage: "hourglass")
                                     .font(.headline)
                                 Spacer()
                                 Image(systemName: "chevron.right").foregroundStyle(.secondary)
@@ -97,9 +97,9 @@ struct TrendsView: View {
         let sleep = avg(days.compactMap { $0.raw.sleep?.asleep })
         return GlassEffectContainer(spacing: 10) {
             HStack(spacing: 10) {
-                stat("Avg Recovery", rec.map { "\($0.percent)%" } ?? "–", Theme.recoveryColor(rec))
-                stat("Avg Strain", strain?.oneDecimal ?? "–", Theme.strain[0])
-                stat("Avg Sleep", sleep?.hoursMinutes ?? "–", Theme.sleep[0])
+                stat("Ort. Toparlanma", rec.map { "%\($0.percent)" } ?? "–", Theme.recoveryColor(rec))
+                stat("Ort. Efor", strain?.oneDecimal ?? "–", Theme.strain[0])
+                stat("Ort. Uyku", sleep?.hoursMinutes ?? "–", Theme.sleep[0])
             }
         }
     }
@@ -107,7 +107,7 @@ struct TrendsView: View {
     private func stat(_ title: String, _ value: String, _ color: Color) -> some View {
         VStack(spacing: 6) {
             Text(value).font(.system(.title2, design: .rounded).weight(.bold)).foregroundStyle(color)
-            Text(title.uppercased()).font(.caption2.weight(.semibold)).tracking(1).foregroundStyle(.secondary)
+            Text(title.trUppercased).font(.caption2.weight(.semibold)).tracking(1).foregroundStyle(.secondary)
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 16)
