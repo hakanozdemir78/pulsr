@@ -61,7 +61,7 @@ struct AuroraBackground: View {
 struct Eyebrow: View {
     var text: String
     var body: some View {
-        Text(text.uppercased())
+        Text(text.trUppercased)
             .font(.system(size: 10.5, weight: .medium, design: .monospaced))
             .tracking(1.4)
             .foregroundStyle(.secondary)
@@ -129,7 +129,7 @@ struct ContributorRow: View {
                 .font(.body)
                 .frame(width: 26)
                 .foregroundStyle(.secondary)
-            Text(title.uppercased())
+            Text(title.trUppercased)
                 .font(.footnote.weight(.semibold))
                 .tracking(1)
                 .lineLimit(1)
@@ -181,7 +181,7 @@ struct InsightCallout: View {
                 Button {
                     onAction?()
                 } label: {
-                    Label(action.uppercased(), systemImage: "arrow.right")
+                    Label(action.trUppercased, systemImage: "arrow.right")
                         .labelStyle(TrailingIconLabelStyle())
                         .font(.caption.weight(.bold))
                         .tracking(1.2)
@@ -224,7 +224,7 @@ struct HeroRing: View {
                 .padding(.top, 26)
                 .padding(.bottom, 18)
             BigNumber(text: value, unit: unit, size: 66)
-            Text(caption.uppercased())
+            Text(caption.trUppercased)
                 .font(.system(size: 11, weight: .medium, design: .monospaced))
                 .tracking(1.8)
                 .foregroundStyle(.secondary)
@@ -248,7 +248,7 @@ struct DetailScaffold<Content: View>: View {
         }
         .scrollIndicators(.hidden)
         .background { AuroraBackground(accent: accent) }
-        .navigationTitle(title.uppercased())
+        .navigationTitle(title.trUppercased)
         .navigationBarTitleDisplayMode(.inline)
     }
 }
