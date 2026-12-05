@@ -23,11 +23,11 @@ final class Coach {
     #endif
 
     private static let instructions = """
-    You are Pulsr Coach, a concise, encouraging health and fitness coach inside an open-source Apple Watch app. \
-    Recovery (0-100%) comes from overnight HRV, resting heart rate, respiratory rate and sleep. Strain (0-21) is cardiovascular load. \
-    Answer in 2-5 short sentences using the user's numbers below. Be specific and practical. \
-    You are not a doctor: for symptoms or medical questions, suggest seeing a professional. \
-    Reply in the same language the user writes in.
+    Sen Pulsr Koçu'sun; açık kaynaklı bir Apple Watch uygulamasının içinde yer alan kısa, net ve motive edici bir sağlık ve fitness koçusun. \
+    Toparlanma (0-100%) gece boyunca ölçülen HRV, dinlenme nabzı, solunum hızı ve uykudan hesaplanır. Efor (0-21) kardiyovasküler yüktür. \
+    Aşağıdaki kullanıcı verilerini kullanarak 2-5 kısa cümleyle somut ve uygulanabilir yanıt ver. \
+    Doktor değilsin; tıbbi belirti veya sorular için bir uzmana danışmayı öner. \
+    Her zaman doğal ve akıcı Türkçe yanıt ver.
     """
 
     var isOnDevice: Bool {
@@ -74,22 +74,22 @@ enum RuleCoach {
     static func answer(_ q: String, context: String) -> String {
         let s = q.lowercased()
         func has(_ words: [String]) -> Bool { words.contains { s.contains($0) } }
-        if has(["sleep", "сон", "спать", "bed"]) {
-            return "Aim to be in bed early enough to hit tonight's sleep need — the Today screen shows a recommended bedtime. Keep bed and wake times within 30 minutes of each other, keep the room cool and dark, and stop caffeine 8+ hours before bed."
+        if has(["uyku", "yat", "sleep", "сон", "спать", "bed"]) {
+            return "Bu geceki uyku ihtiyacını yakalamak için erken yatmayı hedefle — Bugün ekranında önerilen yatış saatini görebilirsin. Yatış ve kalkış saatlerini 30 dakikalık aralıkta sabit tut, odayı serin ve karanlık yap, yatmadan 8+ saat önce kafeini kes."
         }
-        if has(["hrv", "variability", "вариабельн"]) {
-            return "HRV rises with good sleep, low alcohol, steady aerobic training and managed stress. Compare it only to your own 30-day baseline — absolute values vary a lot between people. A few days below baseline usually means accumulated fatigue or illness coming on."
+        if has(["hrv", "değişken", "variability", "вариабельн"]) {
+            return "HRV; kaliteli uyku, düşük alkol, düzenli aerobik antrenman ve yönetilen stresle yükselir. Kişiler arasında değerler çok değiştiği için yalnızca kendi 30 günlük bazal ortalamanla karşılaştır. Birkaç gün üst üste bazalın altında kalması birikmiş yorgunluk veya yaklaşan bir hastalık işareti olabilir."
         }
-        if has(["train", "workout", "strain", "run", "трен", "нагруз", "бег"]) {
-            return "Match training to recovery: green days are for intervals or heavy sessions, yellow days for moderate zone 2 work, red days for walking, mobility or rest. Your strain target on the Today screen does this for you."
+        if has(["antrenman", "spor", "efor", "koş", "toparlanma", "train", "workout", "strain", "run", "трен", "нагруз", "бег"]) {
+            return "Antrenmanı toparlanmana göre ayarla: yeşil günler interval veya ağır yüklenmeler, sarı günler orta düzey Bölge 2 çalışmaları, kırmızı günler ise yürüyüş, mobilite veya dinlenme içindir. Bugün ekranındaki efor hedefi bunu senin için belirler."
         }
-        if has(["vo2", "cardio", "кардио"]) {
-            return "VO₂ max improves fastest with 1–2 interval sessions per week (for example 4 × 4 minutes hard with 3 minutes easy) plus 2–3 hours of easy zone 2 cardio. Expect changes over 6–12 weeks."
+        if has(["vo2", "kardiyo", "cardio", "кардио"]) {
+            return "VO₂ max en hızlı haftada 1–2 interval antrenmanı (örneğin 4 × 4 dk yüksek tempo, aralarda 3 dk hafif) ve haftalık 2–3 saat hafif Bölge 2 kardiyo ile gelişir. Değişimi görmek için 6–12 hafta bekle."
         }
-        if has(["stress", "стресс"]) {
-            return "Stress here is estimated from heart rate above your resting baseline when you're not exercising. Short breathing breaks (6 breaths per minute for 5 minutes), walks and daylight help bring it down."
+        if has(["stres", "stress", "стресс"]) {
+            return "Buradaki stres, egzersiz yapmadığın zamanlarda dinlenme nabzının üzerindeki kalp atışlarından tahmin edilir. Kısa nefes molaları (5 dakika boyunca dakikada 6 nefes), yürüyüş ve gün ışığı stresi düşürmeye yardımcı olur."
         }
-        return "Here's where you stand: \(context.prefix(260))… Ask me about sleep, HRV, training or stress. (On iPhones with Apple Intelligence, answers are generated on-device and are more personal.)"
+        return "Güncel durumun: \(context.prefix(260))… Bana uyku, HRV, antrenman veya stres hakkında soru sorabilirsin. (Apple Intelligence destekli iPhone'larda yanıtlar cihaz üzerinde daha kişisel olarak üretilir.)"
     }
 }
 
@@ -99,7 +99,7 @@ struct CoachView: View {
     @State private var draft = ""
     @FocusState private var focused: Bool
 
-    private let suggestions = ["How can I improve my HRV?", "Should I train hard today?", "Why was my sleep score low?", "How do I lower my body age?"]
+    private let suggestions = ["HRV değerimi nasıl yükseltebilirim?", "Bugün sert antrenman yapmalı mıyım?", "Uyku skorum neden düşüktü?", "Vücut yaşımı nasıl düşürebilirim?"]
 
     var body: some View {
         ScrollViewReader { proxy in
@@ -109,8 +109,8 @@ struct CoachView: View {
                         HaloOrb(palette: .spectral, energy: 1, speed: coach.isThinking ? 2.2 : 1.3)
                             .frame(width: 96, height: 96)
                             .padding(.vertical, 26)
-                        Text("PULSR COACH").font(.subheadline.weight(.semibold)).tracking(3)
-                        Text(coach.isOnDevice ? "ON-DEVICE · APPLE INTELLIGENCE" : "OFFLINE MODE")
+                        Text("PULSR KOÇ").font(.subheadline.weight(.semibold)).tracking(3)
+                        Text(coach.isOnDevice ? "CİHAZ İÇİ · APPLE INTELLIGENCE" : "ÇEVRİMDIŞI MOD")
                             .font(.caption2.weight(.bold)).tracking(1)
                             .padding(.horizontal, 8).padding(.vertical, 3)
                             .glassEffect(.regular, in: .capsule)
@@ -118,7 +118,7 @@ struct CoachView: View {
                     .frame(maxWidth: .infinity)
                     .padding(.top, 8)
 
-                    bubble(fromUser: false, text: "How can I help? I can see your recovery, sleep, strain and trends.")
+                    bubble(fromUser: false, text: "Nasıl yardımcı olabilirim? Toparlanma, uyku, efor ve trend verilerini görebiliyorum.")
 
                     ForEach(coach.messages) { m in
                         bubble(fromUser: m.fromUser, text: m.text).id(m.id)
@@ -160,7 +160,7 @@ struct CoachView: View {
                 Button { coach.reset() } label: { Image(systemName: "square.and.pencil").frame(width: 24, height: 24) }
                     .buttonStyle(.glass)
                     .buttonBorderShape(.circle)
-                TextField("Ask anything about your data", text: $draft, axis: .vertical)
+                TextField("Verilerin hakkında istediğini sor", text: $draft, axis: .vertical)
                     .focused($focused)
                     .lineLimit(1...4)
                     .padding(.horizontal, 16)
