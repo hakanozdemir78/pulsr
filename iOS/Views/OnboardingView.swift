@@ -7,11 +7,11 @@ struct OnboardingView: View {
     @State private var showImporter = false
 
     private let features: [(String, String, String)] = [
-        ("heart.text.square", "Recovery", "Daily readiness from overnight HRV, resting heart rate and sleep."),
-        ("flame", "Strain", "Cardiovascular load on a 0–21 scale with a target for the day."),
-        ("moon.stars", "Sleep", "How much sleep you need tonight and how well you got it."),
-        ("waveform.path.ecg", "Stress", "Heart-rate based stress through the day."),
-        ("sparkles", "Coach", "Ask questions about your data — answered on device."),
+        ("heart.text.square", "Toparlanma", "Gece HRV, dinlenme nabzı ve uykudan günlük hazır oluş skoru."),
+        ("flame", "Efor", "Günlük hedefiyle birlikte 0–21 ölçeğinde kardiyovasküler yük."),
+        ("moon.stars", "Uyku", "Bu gece ne kadar uykuya ihtiyacın olduğu ve uykunun kalitesi."),
+        ("waveform.path.ecg", "Stres", "Gün boyunca kalp atış hızına dayalı stres takibi."),
+        ("sparkles", "Koç", "Verilerinle ilgili sorularına cihaz üzerinde anında yanıt."),
     ]
 
     var body: some View {
@@ -26,9 +26,9 @@ struct OnboardingView: View {
                         .padding(.bottom, 10)
                     VStack(alignment: .leading, spacing: 8) {
                         Text("PULSR").font(.subheadline.weight(.semibold)).tracking(6).foregroundStyle(.secondary)
-                        Text("Your Apple Watch,\nfully understood.")
+                        Text("Apple Watch'unu\ntam olarak anla.")
                             .font(.system(size: 38, weight: .bold, design: .rounded))
-                        Text("Open source. No subscription. Your health data never leaves your iPhone.")
+                        Text("Açık kaynak. Abonelik yok. Sağlık verilerin iPhone'undan asla dışarı çıkmaz.")
                             .font(.callout)
                             .foregroundStyle(.secondary)
                     }
@@ -58,7 +58,7 @@ struct OnboardingView: View {
                         Button {
                             showImporter = true
                         } label: {
-                            Label(store.isImporting ? "Importing…" : "Import Apple Health (.zip / .xml)", systemImage: "square.and.arrow.down")
+                            Label(store.isImporting ? "İçe aktarılıyor…" : "Apple Sağlık Dışa Aktarımını İçe Aktar (.zip / .xml)", systemImage: "square.and.arrow.down")
                                 .font(.headline)
                                 .frame(maxWidth: .infinity)
                                 .padding(.vertical, 6)
@@ -76,7 +76,7 @@ struct OnboardingView: View {
                                 connecting = false
                             }
                         } label: {
-                            Label(connecting ? "Connecting…" : "Connect Apple Health", systemImage: "heart.fill")
+                            Label(connecting ? "Bağlanıyor…" : "Apple Sağlık'a Bağlan", systemImage: "heart.fill")
                                 .font(.headline)
                                 .frame(maxWidth: .infinity)
                                 .padding(.vertical, 6)
@@ -88,7 +88,7 @@ struct OnboardingView: View {
                             store.source = .demo
                             store.hasOnboarded = true
                         } label: {
-                            Text("Explore with demo data")
+                            Text("Demo verileriyle keşfet")
                                 .font(.headline)
                                 .frame(maxWidth: .infinity)
                                 .padding(.vertical, 6)
@@ -102,7 +102,7 @@ struct OnboardingView: View {
                                 .multilineTextAlignment(.center)
                         }
 
-                        Text("Pulsr is not a medical device and does not diagnose anything.")
+                        Text("Pulsr tıbbi bir cihaz değildir ve herhangi bir tanı koymaz.")
                             .font(.caption)
                             .foregroundStyle(.tertiary)
                             .frame(maxWidth: .infinity)
