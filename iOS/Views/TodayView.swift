@@ -16,7 +16,7 @@ struct TodayView: View {
                     rings(day)
                     insight(day)
                     monitors(day)
-                    SectionTitle(title: "My Day")
+                    SectionTitle(title: "Günüm")
                     activities(day)
                     if store.isToday { tonight(day) }
                     weekChart
@@ -60,7 +60,7 @@ struct TodayView: View {
                     Button { withAnimation { store.step(-1) } } label: { Image(systemName: "chevron.left").frame(width: 22, height: 22) }
                         .buttonStyle(.glass).buttonBorderShape(.circle)
                         .disabled(store.selectedIndex == 0)
-                    Text(store.isToday ? "TODAY" : (store.selected?.date.dayLabel ?? ""))
+                    Text(store.isToday ? "BUGÜN" : (store.selected?.date.dayLabel ?? ""))
                         .font(.subheadline.weight(.semibold))
                         .tracking(1.5)
                         .frame(minWidth: 110)
@@ -103,7 +103,7 @@ struct TodayView: View {
                         .padding(.top, 22)
                         .padding(.bottom, 26)
                     BigNumber(text: d.recovery.map(\.percent) ?? "–", unit: d.recovery == nil ? nil : "%", size: 76)
-                    Eyebrow(text: d.recovery == nil ? "Recovery · waiting for sleep" : "Recovery · \(Insights.headline(d).title)")
+                    Eyebrow(text: d.recovery == nil ? "Toparlanma · uyku bekleniyor" : "Toparlanma · \(Insights.headline(d).title)")
                         .padding(.top, 8)
                 }
                 .frame(maxWidth: .infinity)
@@ -113,10 +113,10 @@ struct TodayView: View {
                 HStack(spacing: 10) {
                     NavigationLink(value: Route.sleep) {
                         MetricCapsule(progress: (d.sleepPerformance ?? 0) / 100, color: Theme.sleep[0],
-                                      value: d.sleepPerformance.map { "\($0.percent)%" } ?? "–", title: "Sleep")
+                                      value: d.sleepPerformance.map { "%\($0.percent)" } ?? "–", title: "Uyku")
                     }
                     NavigationLink(value: Route.strain) {
-                        MetricCapsule(progress: d.strain / 21, color: Theme.strain[0], value: d.strain.oneDecimal, title: "Strain")
+                        MetricCapsule(progress: d.strain / 21, color: Theme.strain[0], value: d.strain.oneDecimal, title: "Efor")
                     }
                 }
             }
@@ -135,7 +135,7 @@ struct TodayView: View {
                     Text(text.title).font(.title3.weight(.semibold))
                     Spacer()
                     if d.isCalibrating {
-                        Text("CALIBRATING").font(.caption2.weight(.bold)).tracking(1)
+                        Text("KALİBRE EDİLİYOR").font(.caption2.weight(.bold)).tracking(1)
                             .padding(.horizontal, 8).padding(.vertical, 4)
                             .glassEffect(.regular.tint(Theme.yellow.opacity(0.3)), in: .capsule)
                     }
@@ -153,17 +153,17 @@ struct TodayView: View {
             NavigationLink(value: Route.healthMonitor) {
                 GlassCard(padding: 16) {
                     VStack(alignment: .leading, spacing: 12) {
-                        HStack { Eyebrow(text: "Health Monitor"); Spacer(); Image(systemName: "chevron.right").font(.caption).foregroundStyle(.secondary) }
+                        HStack { Eyebrow(text: "Sağlık Monitörü"); Spacer(); Image(systemName: "chevron.right").font(.caption).foregroundStyle(.secondary) }
                         HStack(spacing: 10) {
                             Image(systemName: inRange == health.count ? "checkmark" : "exclamationmark")
                                 .font(.caption.weight(.bold))
                                 .frame(width: 26, height: 26)
                                 .background((inRange == health.count ? Theme.green : Theme.yellow).opacity(0.25), in: .rect(cornerRadius: 7))
                             VStack(alignment: .leading, spacing: 2) {
-                                Text(inRange == health.count ? "WITHIN RANGE" : "OUT OF RANGE")
+                                Text(inRange == health.count ? "ARALIKTA" : "ARALIK DIŞINDA")
                                     .font(.caption.weight(.bold)).tracking(0.8)
                                     .foregroundStyle(inRange == health.count ? Theme.green : Theme.yellow)
-                                Text("\(inRange)/\(health.count) metrics").font(.caption).foregroundStyle(.secondary)
+                                Text("\(inRange)/\(health.count) metrik").font(.caption).foregroundStyle(.secondary)
                             }
                         }
                     }
@@ -172,14 +172,14 @@ struct TodayView: View {
             NavigationLink(value: Route.stress) {
                 GlassCard(padding: 16) {
                     VStack(alignment: .leading, spacing: 12) {
-                        HStack { Eyebrow(text: "Stress"); Spacer(); Image(systemName: "chevron.right").font(.caption).foregroundStyle(.secondary) }
+                        HStack { Eyebrow(text: "Stres"); Spacer(); Image(systemName: "chevron.right").font(.caption).foregroundStyle(.secondary) }
                         HStack(spacing: 10) {
                             Text(stress?.oneDecimal ?? "–")
                                 .font(.callout.weight(.bold).monospacedDigit())
                                 .frame(width: 34, height: 26)
                                 .background(Theme.stressColor(stress ?? 0).opacity(0.25), in: .rect(cornerRadius: 7))
                             VStack(alignment: .leading, spacing: 2) {
-                                Text(stress.map { StressLevel($0).rawValue.uppercased() } ?? "NO DATA")
+                                Text(stress.map { StressLevel($0).rawValue.trUppercased } ?? "VERİ YOK")
                                     .font(.caption.weight(.bold)).tracking(0.8)
                                     .foregroundStyle(Theme.stressColor(stress ?? 0))
                                 Text(d.stress.last?.date.shortTime ?? "—").font(.caption).foregroundStyle(.secondary)
@@ -195,21 +195,21 @@ struct TodayView: View {
     private func activities(_ d: DayScores) -> some View {
         GlassCard {
             VStack(alignment: .leading, spacing: 12) {
-                Eyebrow(text: "Activities")
+                Eyebrow(text: "Aktiviteler")
                 if let sleep = d.raw.sleep {
                     NavigationLink(value: Route.sleep) {
-                        ActivityRow(symbol: "moon.fill", tint: Theme.sleep[0], badge: sleep.asleep.hoursMinutes, title: "Sleep",
+                        ActivityRow(symbol: "moon.fill", tint: Theme.sleep[0], badge: sleep.asleep.hoursMinutes, title: "Uyku",
                                     detail: "\(sleep.start.shortTime) – \(sleep.end.shortTime)")
                     }
                 }
                 ForEach(d.raw.workouts) { w in
                     NavigationLink(value: Route.strain) {
                         ActivityRow(symbol: w.symbol, tint: Theme.strain[0], badge: (d.workoutStrain[w.id] ?? 0).oneDecimal, title: w.name,
-                                    detail: "\(w.start.shortTime) · \(Int(w.duration / 60)) min")
+                                    detail: "\(w.start.shortTime) · \(Int(w.duration / 60)) dk")
                     }
                 }
                 if d.raw.sleep == nil && d.raw.workouts.isEmpty {
-                    Text("No activities recorded.").font(.callout).foregroundStyle(.secondary)
+                    Text("Kayıtlı aktivite yok.").font(.callout).foregroundStyle(.secondary)
                 }
             }
             .buttonStyle(.plain)
@@ -221,18 +221,18 @@ struct TodayView: View {
         let bedtime = ScoreEngine.recommendedBedtime(days: store.days, need: need)
         return GlassCard {
             VStack(alignment: .leading, spacing: 14) {
-                Eyebrow(text: "Tonight's Sleep")
+                Eyebrow(text: "Bu Geceki Uyku")
                 HStack(alignment: .bottom) {
                     VStack(alignment: .leading, spacing: 4) {
                         Label(bedtime?.shortTime ?? "–", systemImage: "moon.zzz")
                             .font(.system(.title, design: .rounded).weight(.semibold))
-                        Text("RECOMMENDED BEDTIME").font(.caption2.weight(.semibold)).tracking(1).foregroundStyle(.secondary)
+                        Text("ÖNERİLEN YATIŞ SAATİ").font(.caption2.weight(.semibold)).tracking(1).foregroundStyle(.secondary)
                     }
                     Spacer()
                     VStack(alignment: .trailing, spacing: 4) {
                         Text(need.hoursMinutes)
                             .font(.system(.title, design: .rounded).weight(.semibold))
-                        Text("SLEEP NEEDED").font(.caption2.weight(.semibold)).tracking(1).foregroundStyle(Theme.sleep[0])
+                        Text("GEREKEN UYKU").font(.caption2.weight(.semibold)).tracking(1).foregroundStyle(Theme.sleep[0])
                     }
                 }
             }
@@ -242,7 +242,7 @@ struct TodayView: View {
     private var weekChart: some View {
         GlassCard {
             VStack(alignment: .leading, spacing: 12) {
-                Eyebrow(text: "Strain & Recovery · 7 days")
+                Eyebrow(text: "Efor ve Toparlanma · 7 gün")
                 StrainRecoveryChart(days: store.window(7), compact: true).frame(height: 170)
             }
         }
@@ -255,9 +255,9 @@ struct TodayView: View {
                     HStack(spacing: 16) {
                         HaloOrb(palette: .recovery(80), energy: 0.2, speed: 0.45).frame(width: 56, height: 56).padding(4)
                         VStack(alignment: .leading, spacing: 4) {
-                            Eyebrow(text: "Body Age")
+                            Eyebrow(text: "Vücut Yaşı")
                             BigNumber(text: age.bodyAge.oneDecimal, size: 28)
-                            Text(age.difference <= 0 ? "\(abs(age.difference).oneDecimal) years younger" : "\(age.difference.oneDecimal) years older")
+                            Text(age.difference <= 0 ? "\(abs(age.difference).oneDecimal) yıl daha genç" : "\(age.difference.oneDecimal) yıl daha yaşlı")
                                 .font(.caption.weight(.semibold))
                                 .foregroundStyle(age.difference <= 0 ? Theme.green : Theme.hurts)
                         }
@@ -273,19 +273,19 @@ struct TodayView: View {
     private var emptyState: some View {
         GlassCard {
             VStack(alignment: .leading, spacing: 10) {
-                Text("No data yet").font(.title3.weight(.semibold))
-                Text(store.errorMessage ?? "Import an Apple Health export (.zip / .xml) or wear your Apple Watch and pull to refresh.")
+                Text("Henüz veri yok").font(.title3.weight(.semibold))
+                Text(store.errorMessage ?? "Apple Sağlık dışa aktarımını (.zip / .xml) içe aktar veya Apple Watch'unu takıp yenilemek için aşağı çek.")
                     .foregroundStyle(.secondary)
                 Button {
                     showImporter = true
                 } label: {
-                    Label(store.isImporting ? "Importing…" : "Import Apple Health (.zip / .xml)", systemImage: "square.and.arrow.down")
+                    Label(store.isImporting ? "İçe aktarılıyor…" : "Apple Sağlık Dosyası İçe Aktar (.zip / .xml)", systemImage: "square.and.arrow.down")
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.glassProminent)
                 .tint(Theme.green.opacity(0.8))
                 .disabled(store.isImporting)
-                Button("Use demo data") { store.source = .demo }.buttonStyle(.glass)
+                Button("Demo verilerini kullan") { store.source = .demo }.buttonStyle(.glass)
             }
         }
         .padding(.top, 60)
@@ -362,7 +362,7 @@ struct ActivityRow: View {
             .font(.callout.weight(.bold))
             .frame(width: 92, height: 40)
             .background(tint.opacity(0.35), in: .rect(cornerRadius: 12))
-            Text(title.uppercased()).font(.subheadline.weight(.semibold)).tracking(1)
+            Text(title.trUppercased).font(.subheadline.weight(.semibold)).tracking(1)
             Spacer()
             Text(detail).font(.caption).foregroundStyle(.secondary)
         }
@@ -390,24 +390,24 @@ enum HealthMonitor {
                 let lo = base.mean - 2 * base.sd, hi = base.mean + 2 * base.sd
                 out.append(Metric(name: name, symbol: symbol, value: format(value), range: "\(format(lo))–\(format(hi))", inRange: (lo...hi).contains(value)))
             } else {
-                out.append(Metric(name: name, symbol: symbol, value: format(value), range: "learning", inRange: true))
+                out.append(Metric(name: name, symbol: symbol, value: format(value), range: "öğreniliyor", inRange: true))
             }
         }
         if let hrv = d.raw.hrv, let b = d.hrvBaseline {
             let lo = exp(b.mean - 2 * b.sd), hi = exp(b.mean + 2 * b.sd)
-            out.append(Metric(name: "Heart Rate Variability", symbol: "waveform.path.ecg", value: "\(Int(hrv)) ms", range: "\(Int(lo))–\(Int(hi))", inRange: (lo...hi).contains(hrv)))
+            out.append(Metric(name: "Kalp Hızı Değişkenliği", symbol: "waveform.path.ecg", value: "\(Int(hrv)) ms", range: "\(Int(lo))–\(Int(hi))", inRange: (lo...hi).contains(hrv)))
         }
-        add("Resting Heart Rate", "heart", d.raw.restingHR, d.rhrBaseline) { "\(Int($0.rounded()))" }
-        add("Respiratory Rate", "lungs", d.raw.respiratoryRate, d.respBaseline) { $0.oneDecimal }
+        add("Dinlenme Nabzı", "heart", d.raw.restingHR, d.rhrBaseline) { "\(Int($0.rounded()))" }
+        add("Solunum Hızı", "lungs", d.raw.respiratoryRate, d.respBaseline) { $0.oneDecimal }
         if let spo2 = d.raw.spo2 {
-            out.append(Metric(name: "Blood Oxygen", symbol: "drop", value: "\(Int(spo2 * 100))%", range: "95–100%", inRange: spo2 >= 0.94))
+            out.append(Metric(name: "Kandaki Oksijen", symbol: "drop", value: "%\(Int(spo2 * 100))", range: "%95–100", inRange: spo2 >= 0.94))
         }
         if let temp = d.raw.wristTemperature {
             if let b = d.tempBaseline {
                 let delta = temp - b.mean
-                out.append(Metric(name: "Skin Temperature", symbol: "thermometer.medium", value: String(format: "%+.1f°", delta), range: "±0.5°", inRange: abs(delta) <= 0.5))
+                out.append(Metric(name: "Bilek Sıcaklığı", symbol: "thermometer.medium", value: String(format: "%+.1f°", delta), range: "±0.5°", inRange: abs(delta) <= 0.5))
             } else {
-                out.append(Metric(name: "Skin Temperature", symbol: "thermometer.medium", value: String(format: "%.1f°", temp), range: "learning", inRange: true))
+                out.append(Metric(name: "Bilek Sıcaklığı", symbol: "thermometer.medium", value: String(format: "%.1f°", temp), range: "öğreniliyor", inRange: true))
             }
         }
         return out
@@ -418,7 +418,7 @@ struct HealthMonitorView: View {
     @Environment(MetricsStore.self) private var store
 
     var body: some View {
-        DetailScaffold(title: "Health Monitor", accent: Theme.green) {
+        DetailScaffold(title: "Sağlık Monitörü", accent: Theme.green) {
             if let d = store.selected {
                 let metrics = HealthMonitor.metrics(for: d)
                 GlassCard {
@@ -427,8 +427,8 @@ struct HealthMonitorView: View {
                             HStack(spacing: 12) {
                                 Image(systemName: m.symbol).frame(width: 26).foregroundStyle(.secondary)
                                 VStack(alignment: .leading, spacing: 2) {
-                                    Text(m.name.uppercased()).font(.footnote.weight(.semibold)).tracking(1)
-                                    Text("Your range \(m.range)").font(.caption).foregroundStyle(.secondary)
+                                    Text(m.name.trUppercased).font(.footnote.weight(.semibold)).tracking(1)
+                                    Text("Normal aralığın: \(m.range)").font(.caption).foregroundStyle(.secondary)
                                 }
                                 Spacer()
                                 Text(m.value).font(.system(.title3, design: .rounded).weight(.semibold))
@@ -440,7 +440,7 @@ struct HealthMonitorView: View {
                         }
                     }
                 }
-                InsightCallout(text: "Ranges are your personal 30-day normal (±2 standard deviations). Several metrics out of range at once can be an early sign of illness, overtraining or poor sleep.")
+                InsightCallout(text: "Aralıklar son 30 günlük kişisel normal değerlerindir (±2 standart sapma). Aynı anda birden fazla metriğin aralık dışına çıkması hastalık, aşırı antrenman veya kötü uykunun erken işareti olabilir.")
             }
         }
     }
