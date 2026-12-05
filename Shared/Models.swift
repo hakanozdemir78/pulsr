@@ -7,11 +7,11 @@ enum SleepStage: String, CaseIterable, Codable, Hashable {
 
     var title: String {
         switch self {
-        case .awake: return "Awake"
+        case .awake: return "Uyanık"
         case .rem: return "REM"
-        case .core: return "Light"
-        case .deep: return "Deep"
-        case .asleep: return "Asleep"
+        case .core: return "Hafif"
+        case .deep: return "Derin"
+        case .asleep: return "Uyku"
         }
     }
 
@@ -102,7 +102,7 @@ struct StressPoint: Hashable, Identifiable {
 }
 
 enum StressLevel: String {
-    case low = "Low", medium = "Medium", high = "High"
+    case low = "Düşük", medium = "Orta", high = "Yüksek"
     init(_ value: Double) { self = value < 1 ? .low : value < 2 ? .medium : .high }
 }
 
@@ -164,7 +164,13 @@ struct BodyAgeResult: Hashable {
 enum Sex: String, Codable, CaseIterable, Identifiable {
     case male, female, other
     var id: String { rawValue }
-    var title: String { rawValue.capitalized }
+    var title: String {
+        switch self {
+        case .male: "Erkek"
+        case .female: "Kadın"
+        case .other: "Diğer"
+        }
+    }
 }
 
 struct UserProfile: Codable, Hashable {
@@ -182,7 +188,7 @@ struct UserProfile: Codable, Hashable {
     var initials: String {
         let parts = name.split(separator: " ").prefix(2)
         let s = parts.compactMap(\.first).map(String.init).joined()
-        return s.isEmpty ? "ME" : s.uppercased()
+        return s.isEmpty ? "BN" : s.uppercased(with: Locale(identifier: "tr_TR"))
     }
 
     private static let key = "pulsr.profile"
