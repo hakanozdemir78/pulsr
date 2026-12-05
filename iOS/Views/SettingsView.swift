@@ -1,10 +1,12 @@
 import SwiftUI
+import UniformTypeIdentifiers
 
 struct SettingsView: View {
     @Environment(MetricsStore.self) private var store
     @Environment(\.dismiss) private var dismiss
     @State private var draft = UserProfile()
     @State private var customMaxHR = false
+    @State private var showImporter = false
 
     var body: some View {
         NavigationStack {
@@ -34,7 +36,20 @@ struct SettingsView: View {
                 Section {
                     Picker("Data source", selection: Binding(get: { store.source }, set: { store.source = $0 })) {
                         Text("Apple Watch (Health)").tag(MetricsStore.Source.health)
+                        Text("Apple Health Export").tag(MetricsStore.Source.imported)
                         Text("Demo data").tag(MetricsStore.Source.demo)
+                    }
+                    Button(store.isImporting ? "Importing…" : "Import Apple Health (.zip / .xml)") {
+                        showImporter = true
+                    }
+                    .disabled(store.isImporting)
+                    if let importedAt = store.lastImportedAt {
+                        LabeledContent("Last import", value: importedAt.formatted(date: .abbreviated, time: .shortened))
+                    }
+                    if let err = store.errorMessage {
+                        Text(err)
+                            .font(.caption)
+                            .foregroundStyle(.red)
                     }
                     Button("Re-request Health access") { Task { await store.connect() } }
                 } header: {
@@ -68,6 +83,11 @@ struct SettingsView: View {
         .onAppear {
             draft = store.profile
             customMaxHR = store.profile.maxHeartRateOverride != nil
+        }
+        .fileImporter(isPresented: $showImporter, allowedContentTypes: [.zip, .xml]) { result in
+            if case .success(let url) = result {
+                Task { await store.importHealthExport(from: url) }
+            }
         }
     }
 }
