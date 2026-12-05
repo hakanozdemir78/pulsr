@@ -48,15 +48,15 @@ final class DemoSource: HealthDataSource {
         var workouts: [WorkoutSummary] = []
         if hasRun {
             let start = day.addingTimeInterval((7.2 + rng.uniform() * 0.5) * 3600)
-            workouts.append(WorkoutSummary(name: "Running", symbol: "figure.run", start: start, end: start.addingTimeInterval((38 + rng.uniform() * 20) * 60), isStrength: false, energyKcal: 480))
+            workouts.append(WorkoutSummary(name: "Koşu", symbol: "figure.run", start: start, end: start.addingTimeInterval((38 + rng.uniform() * 20) * 60), isStrength: false, energyKcal: 480))
         }
         if hasLift {
             let start = day.addingTimeInterval((18 + rng.uniform()) * 3600)
-            workouts.append(WorkoutSummary(name: "Strength", symbol: "figure.strengthtraining.traditional", start: start, end: start.addingTimeInterval(55 * 60), isStrength: true, energyKcal: 310))
+            workouts.append(WorkoutSummary(name: "Kuvvet", symbol: "figure.strengthtraining.traditional", start: start, end: start.addingTimeInterval(55 * 60), isStrength: true, energyKcal: 310))
         }
         if weekday == 1 {
             let start = day.addingTimeInterval(10.5 * 3600)
-            workouts.append(WorkoutSummary(name: "Cycling", symbol: "figure.outdoor.cycle", start: start, end: start.addingTimeInterval(95 * 60), isStrength: false, energyKcal: 820))
+            workouts.append(WorkoutSummary(name: "Bisiklet", symbol: "figure.outdoor.cycle", start: start, end: start.addingTimeInterval(95 * 60), isStrength: false, energyKcal: 820))
         }
         raw.workouts = workouts.filter { $0.start.timeIntervalSince(day) / 60 < Double(currentMinute) }
 
@@ -102,7 +102,7 @@ final class DemoSource: HealthDataSource {
             var bpm: Double
             if let w = workouts.first(where: { $0.start <= t && t <= $0.end }) {
                 let progress = t.timeIntervalSince(w.start) / w.duration
-                let base = w.isStrength ? 118.0 : w.name == "Cycling" ? 138 : 152
+                let base = w.isStrength ? 118.0 : w.symbol == "figure.outdoor.cycle" ? 138 : 152
                 bpm = base + 18 * sin(progress * .pi) + rng.normal() * (w.isStrength ? 14 : 5)
             } else if t < wake || t >= sleep.start.addingTimeInterval(86400) {
                 bpm = rhr - 3 + drift * 0.5
