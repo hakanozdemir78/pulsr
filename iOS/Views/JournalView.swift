@@ -6,19 +6,19 @@ struct Behavior: Identifiable, Hashable {
     var symbol: String
 
     static let all: [Behavior] = [
-        .init(id: "alcohol", title: "Alcohol", symbol: "wineglass"),
-        .init(id: "caffeine_late", title: "Caffeine after 2 PM", symbol: "cup.and.saucer"),
-        .init(id: "late_meal", title: "Late meal", symbol: "fork.knife"),
-        .init(id: "hydrated", title: "Well hydrated", symbol: "drop"),
-        .init(id: "phone_in_bed", title: "Phone in bed", symbol: "iphone"),
-        .init(id: "read_in_bed", title: "Read in bed", symbol: "book"),
-        .init(id: "meditation", title: "Meditation", symbol: "brain.head.profile"),
-        .init(id: "stretching", title: "Stretching / mobility", symbol: "figure.flexibility"),
-        .init(id: "morning_light", title: "Morning sunlight", symbol: "sun.max"),
+        .init(id: "alcohol", title: "Alkol", symbol: "wineglass"),
+        .init(id: "caffeine_late", title: "14:00 sonrası kafein", symbol: "cup.and.saucer"),
+        .init(id: "late_meal", title: "Geç akşam yemeği", symbol: "fork.knife"),
+        .init(id: "hydrated", title: "Yeterli su tüketimi", symbol: "drop"),
+        .init(id: "phone_in_bed", title: "Yatakta telefon", symbol: "iphone"),
+        .init(id: "read_in_bed", title: "Yatakta kitap okuma", symbol: "book"),
+        .init(id: "meditation", title: "Meditasyon", symbol: "brain.head.profile"),
+        .init(id: "stretching", title: "Esneme / mobilite", symbol: "figure.flexibility"),
+        .init(id: "morning_light", title: "Sabah gün ışığı", symbol: "sun.max"),
         .init(id: "sauna", title: "Sauna", symbol: "flame"),
-        .init(id: "cold", title: "Cold exposure", symbol: "snowflake"),
-        .init(id: "work_late", title: "Worked late", symbol: "laptopcomputer"),
-        .init(id: "magnesium", title: "Magnesium", symbol: "pills"),
+        .init(id: "cold", title: "Soğuk duş / maruziyet", symbol: "snowflake"),
+        .init(id: "work_late", title: "Geç saate kadar çalışma", symbol: "laptopcomputer"),
+        .init(id: "magnesium", title: "Magnezyum", symbol: "pills"),
     ]
 }
 
@@ -110,8 +110,8 @@ struct JournalView: View {
             VStack(spacing: 16) {
                 HStack {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("Journal").font(.largeTitle.weight(.bold))
-                        Text(store.isToday ? "What did you do today?" : "Entries for \(date.dayLabel)")
+                        Text("Günlük").font(.largeTitle.weight(.bold))
+                        Text(store.isToday ? "Bugün neler yaptın?" : "\(date.dayLabel) kayıtları")
                             .font(.subheadline).foregroundStyle(.secondary)
                     }
                     Spacer()
@@ -123,8 +123,8 @@ struct JournalView: View {
                         HStack(spacing: 14) {
                             Image(systemName: "chart.bar.xaxis").font(.title2)
                             VStack(alignment: .leading, spacing: 2) {
-                                Text("Recovery Impact").font(.headline)
-                                Text("See which habits help or hurt your recovery").font(.caption).foregroundStyle(.secondary)
+                                Text("Toparlanma Etkisi").font(.headline)
+                                Text("Hangi alışkanlıkların toparlanmana iyi veya kötü geldiğini gör").font(.caption).foregroundStyle(.secondary)
                             }
                             Spacer()
                             Image(systemName: "chevron.right").foregroundStyle(.secondary)
@@ -162,8 +162,8 @@ struct BehaviorRow: View {
             Image(systemName: behavior.symbol).frame(width: 26).foregroundStyle(.secondary)
             Text(behavior.title).font(.callout.weight(.medium))
             Spacer()
-            choice("No", selected: answer == false, color: .primary) { onChange(answer == false ? nil : false) }
-            choice("Yes", selected: answer == true, color: Theme.green) { onChange(answer == true ? nil : true) }
+            choice("Hayır", selected: answer == false, color: .primary) { onChange(answer == false ? nil : false) }
+            choice("Evet", selected: answer == true, color: Theme.green) { onChange(answer == true ? nil : true) }
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 10)
@@ -188,29 +188,29 @@ struct JournalInsightsView: View {
 
     var body: some View {
         let impacts = journal.impacts(days: Array(store.days.suffix(90)), demo: store.source == .demo)
-        DetailScaffold(title: "Journal Insights", accent: Color(hex: 0x6E7BFF)) {
+        DetailScaffold(title: "Günlük Analizi", accent: Color(hex: 0x6E7BFF)) {
             VStack(alignment: .leading, spacing: 6) {
-                Eyebrow(text: "Refreshed daily")
-                Text("Recovery Impact Analysis").font(.title2.weight(.semibold))
-                Text("How each behavior changed your next-day Recovery over the past 90 days.")
+                Eyebrow(text: "Her gün güncellenir")
+                Text("Toparlanma Etki Analizi").font(.title2.weight(.semibold))
+                Text("Son 90 günde her alışkanlığın ertesi günkü Toparlanmanı nasıl etkilediği.")
                     .font(.subheadline).foregroundStyle(.secondary)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.top, 8)
 
             HStack {
-                Label("HURTS", systemImage: "arrowtriangle.down.fill").foregroundStyle(Theme.hurts)
+                Label("OLUMSUZ", systemImage: "arrowtriangle.down.fill").foregroundStyle(Theme.hurts)
                 Spacer()
-                Text("% IMPACT").foregroundStyle(.secondary)
+                Text("% ETKİ").foregroundStyle(.secondary)
                 Spacer()
-                Label("HELPS", systemImage: "arrowtriangle.up.fill").foregroundStyle(Theme.helps)
+                Label("OLUMLU", systemImage: "arrowtriangle.up.fill").foregroundStyle(Theme.helps)
             }
             .font(.caption.weight(.bold))
             .tracking(1)
 
             if impacts.isEmpty {
                 GlassCard {
-                    Text("Answer the journal for a few weeks — each behavior needs at least 3 “yes” and 3 “no” days to show its impact.")
+                    Text("Günlüğü birkaç hafta doldur — etkisinin görünmesi için her alışkanlıkta en az 3 “Evet” ve 3 “Hayır” günü gerekir.")
                         .foregroundStyle(.secondary)
                 }
             }
@@ -228,7 +228,7 @@ struct ImpactRow: View {
         let color = impact.percent >= 0 ? Theme.helps : Theme.hurts
         VStack(alignment: .leading, spacing: 10) {
             HStack {
-                Text(impact.behavior.title.uppercased()).font(.footnote.weight(.semibold)).tracking(1)
+                Text(impact.behavior.title.trUppercased).font(.footnote.weight(.semibold)).tracking(1)
                 Spacer()
                 Text(String(format: "%+.0f%%", impact.percent))
                     .font(.system(.callout, design: .rounded).weight(.bold))
