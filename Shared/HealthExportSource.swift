@@ -19,17 +19,17 @@ enum HealthExportError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .notImported:
-            return "No Apple Health export imported yet. Tap Import Apple Health (.zip / .xml)."
+            return "Henüz Apple Sağlık dışa aktarımı yüklenmedi. Apple Sağlık Dosyası İçe Aktar (.zip / .xml) butonuna dokun."
         case .invalidZip:
-            return "The selected file is not a valid Apple Health ZIP archive."
+            return "Seçilen dosya geçerli bir Apple Sağlık ZIP arşivi değil."
         case .missingExportXML:
-            return "Could not find export.xml inside the selected ZIP archive."
+            return "Seçilen ZIP arşivi içinde export.xml bulunamadı."
         case .unsupportedCompression(let method):
-            return "Unsupported ZIP compression method (\(method))."
+            return "Desteklenmeyen ZIP sıkıştırma yöntemi (\(method))."
         case .parseFailed(let detail):
-            return "Failed to parse Apple Health export: \(detail)"
+            return "Apple Sağlık dosyası çözümlenemedi: \(detail)"
         case .noRecentData:
-            return "No Apple Watch or Health data found in the last 60 days of this export."
+            return "Bu dışa aktarımda son 60 güne ait Apple Watch veya Sağlık verisi bulunamadı."
         }
     }
 }
@@ -692,32 +692,32 @@ private final class AppleHealthXMLParser: NSObject, XMLParserDelegate {
 
     private static func describeWorkout(_ type: String) -> (name: String, symbol: String, strength: Bool) {
         switch type {
-        case "HKWorkoutActivityTypeRunning": return ("Running", "figure.run", false)
-        case "HKWorkoutActivityTypeWalking": return ("Walking", "figure.walk", false)
-        case "HKWorkoutActivityTypeCycling": return ("Cycling", "figure.outdoor.cycle", false)
-        case "HKWorkoutActivityTypeSwimming": return ("Swimming", "figure.pool.swim", false)
-        case "HKWorkoutActivityTypeHiking": return ("Hiking", "figure.hiking", false)
+        case "HKWorkoutActivityTypeRunning": return ("Koşu", "figure.run", false)
+        case "HKWorkoutActivityTypeWalking": return ("Yürüyüş", "figure.walk", false)
+        case "HKWorkoutActivityTypeCycling": return ("Bisiklet", "figure.outdoor.cycle", false)
+        case "HKWorkoutActivityTypeSwimming": return ("Yüzme", "figure.pool.swim", false)
+        case "HKWorkoutActivityTypeHiking": return ("Doğa Yürüyüşü", "figure.hiking", false)
         case "HKWorkoutActivityTypeYoga": return ("Yoga", "figure.yoga", false)
-        case "HKWorkoutActivityTypeRowing": return ("Rowing", "figure.rower", false)
-        case "HKWorkoutActivityTypeElliptical": return ("Elliptical", "figure.elliptical", false)
+        case "HKWorkoutActivityTypeRowing": return ("Kürek", "figure.rower", false)
+        case "HKWorkoutActivityTypeElliptical": return ("Eliptik", "figure.elliptical", false)
         case "HKWorkoutActivityTypeHighIntensityIntervalTraining": return ("HIIT", "figure.highintensity.intervaltraining", false)
-        case "HKWorkoutActivityTypeTraditionalStrengthTraining": return ("Strength", "figure.strengthtraining.traditional", true)
-        case "HKWorkoutActivityTypeFunctionalStrengthTraining": return ("Functional", "figure.strengthtraining.functional", true)
+        case "HKWorkoutActivityTypeTraditionalStrengthTraining": return ("Kuvvet", "figure.strengthtraining.traditional", true)
+        case "HKWorkoutActivityTypeFunctionalStrengthTraining": return ("Fonksiyonel", "figure.strengthtraining.functional", true)
         case "HKWorkoutActivityTypeCoreTraining": return ("Core", "figure.core.training", true)
         case "HKWorkoutActivityTypeCrossTraining": return ("Cross Training", "figure.cross.training", true)
-        case "HKWorkoutActivityTypeSoccer": return ("Football", "figure.soccer", false)
-        case "HKWorkoutActivityTypeBasketball": return ("Basketball", "figure.basketball", false)
-        case "HKWorkoutActivityTypeTennis": return ("Tennis", "figure.tennis", false)
-        case "HKWorkoutActivityTypeBoxing": return ("Boxing", "figure.boxing", false)
-        case "HKWorkoutActivityTypeMartialArts": return ("Martial Arts", "figure.martial.arts", false)
+        case "HKWorkoutActivityTypeSoccer": return ("Futbol", "figure.soccer", false)
+        case "HKWorkoutActivityTypeBasketball": return ("Basketbol", "figure.basketball", false)
+        case "HKWorkoutActivityTypeTennis": return ("Tenis", "figure.tennis", false)
+        case "HKWorkoutActivityTypeBoxing": return ("Boks", "figure.boxing", false)
+        case "HKWorkoutActivityTypeMartialArts": return ("Dövüş Sporları", "figure.martial.arts", false)
         case "HKWorkoutActivityTypeDance", "HKWorkoutActivityTypeSocialDance", "HKWorkoutActivityTypeCardioDance":
-            return ("Dance", "figure.dance", false)
+            return ("Dans", "figure.dance", false)
         case "HKWorkoutActivityTypePilates": return ("Pilates", "figure.pilates", false)
         case "HKWorkoutActivityTypeStairClimbing", "HKWorkoutActivityTypeStairs":
-            return ("Stairs", "figure.stairs", false)
+            return ("Merdiven", "figure.stairs", false)
         case "HKWorkoutActivityTypeMindAndBody", "HKWorkoutActivityTypeFlexibility":
-            return ("Mobility", "figure.flexibility", false)
-        default: return ("Workout", "figure.mixed.cardio", false)
+            return ("Mobilite", "figure.flexibility", false)
+        default: return ("Antrenman", "figure.mixed.cardio", false)
         }
     }
 }
