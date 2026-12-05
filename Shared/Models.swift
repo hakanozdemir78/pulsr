@@ -26,7 +26,7 @@ enum SleepStage: String, CaseIterable, Codable, Hashable {
     }
 }
 
-struct SleepSegment: Hashable, Identifiable {
+struct SleepSegment: Hashable, Identifiable, Codable {
     var id: Date { start }
     var stage: SleepStage
     var start: Date
@@ -34,7 +34,7 @@ struct SleepSegment: Hashable, Identifiable {
     var duration: TimeInterval { end.timeIntervalSince(start) }
 }
 
-struct SleepSession: Hashable {
+struct SleepSession: Hashable, Codable {
     var segments: [SleepSegment]
 
     var start: Date { segments.map(\.start).min() ?? .distantPast }
@@ -54,12 +54,12 @@ struct SleepSession: Hashable {
     }
 }
 
-struct HeartRatePoint: Hashable {
+struct HeartRatePoint: Hashable, Codable {
     var date: Date
     var bpm: Double
 }
 
-struct WorkoutSummary: Hashable, Identifiable {
+struct WorkoutSummary: Hashable, Identifiable, Codable {
     var id: UUID = UUID()
     var name: String
     var symbol: String
@@ -70,7 +70,7 @@ struct WorkoutSummary: Hashable, Identifiable {
     var duration: TimeInterval { end.timeIntervalSince(start) }
 }
 
-struct RawDay: Hashable {
+struct RawDay: Hashable, Codable {
     var date: Date                    // start of the calendar day
     var sleep: SleepSession?          // the night that ended on this day's morning
     var hrv: Double?                  // ms, SDNN averaged over the night
