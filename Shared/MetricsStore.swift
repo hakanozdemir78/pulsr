@@ -4,11 +4,13 @@ import Observation
 @MainActor
 @Observable
 final class MetricsStore {
-    enum Source: String { case health, demo }
+    enum Source: String { case health, imported, demo }
 
     private(set) var days: [DayScores] = []
     private(set) var bodyAge: BodyAgeResult?
     private(set) var isLoading = false
+    private(set) var isImporting = false
+    private(set) var lastImportedAt: Date?
     private(set) var errorMessage: String?
     var selectedIndex = 0
 
@@ -35,7 +37,13 @@ final class MetricsStore {
         self.historyDays = historyDays
         self.detailedDays = detailedDays
         profile = UserProfile.load()
-        let defaultSource: Source = HealthKitSource.isAvailable ? .health : .demo
+        lastImportedAt = HealthExportSource.lastImportedAt
+        let defaultSource: Source
+        if HealthExportSource.hasImportedData {
+            defaultSource = .imported
+        } else {
+            defaultSource = HealthKitSource.isAvailable ? .health : .demo
+        }
         source = Source(rawValue: UserDefaults.standard.string(forKey: "pulsr.source") ?? "") ?? defaultSource
         // `-demo` launch argument: screenshots and the Simulator, which has no Health data.
         if ProcessInfo.processInfo.arguments.contains("-demo") { source = .demo }
@@ -43,7 +51,14 @@ final class MetricsStore {
     }
 
     private var dataSource: HealthDataSource {
-        source == .health && HealthKitSource.isAvailable ? HealthKitSource() : DemoSource()
+        switch source {
+        case .health:
+            return HealthKitSource.isAvailable ? HealthKitSource() : DemoSource()
+        case .imported:
+            return HealthExportSource()
+        case .demo:
+            return DemoSource()
+        }
     }
 
     var selected: DayScores? { days.indices.contains(selectedIndex) ? days[selectedIndex] : nil }
@@ -91,5 +106,35 @@ final class MetricsStore {
 
     func step(_ delta: Int) {
         selectedIndex = (selectedIndex + delta).clamped(0, max(days.count - 1, 0))
+    }
+
+    func importHealthExport(from url: URL) async {
+        isImporting = true
+        errorMessage = nil
+        defer { isImporting = false }
+
+        let accessing = url.startAccessingSecurityScopedResource()
+        defer { if accessing { url.stopAccessingSecurityScopedResource() } }
+
+        let hDays = historyDays
+        let dDays = detailedDays
+        do {
+            let bundle = try await Task.detached(priority: .userInitiated) {
+                try HealthExportSource.importFile(at: url, historyDays: hDays, detailedDays: dDays)
+            }.value
+
+            if let age = bundle.age { profile.age = age }
+            if let sex = bundle.sex { profile.sex = sex }
+            lastImportedAt = bundle.importedAt
+            rawDays = bundle.days
+            rescore()
+            selectedIndex = max(days.count - 1, 0)
+            hasOnboarded = true
+            if source != .imported {
+                source = .imported
+            }
+        } catch {
+            errorMessage = error.localizedDescription
+        }
     }
 }
