@@ -47,13 +47,13 @@ private struct SummaryPage: View {
             }
             .frame(width: 104, height: 96)
             VStack(spacing: 0) {
-                Text(day?.recovery.map { "\($0.percent)%" } ?? "–")
+                Text(day?.recovery.map { "%\($0.percent)" } ?? "–")
                     .font(.system(size: 30, weight: .thin))
-                Text("RECOVERY").font(.system(size: 9, weight: .medium, design: .monospaced)).tracking(1).foregroundStyle(.secondary)
+                Text("TOPARLANMA").font(.system(size: 9, weight: .medium, design: .monospaced)).tracking(1).foregroundStyle(.secondary)
             }
             HStack(spacing: 12) {
-                Text("Sleep ").foregroundStyle(.secondary) + Text(day?.sleepPerformance.map { "\($0.percent)%" } ?? "–").foregroundStyle(Theme.sleep[0])
-                Text("Strain ").foregroundStyle(.secondary) + Text(day?.strain.oneDecimal ?? "–").foregroundStyle(Theme.strain[0])
+                Text("Uyku ").foregroundStyle(.secondary) + Text(day?.sleepPerformance.map { "%\($0.percent)" } ?? "–").foregroundStyle(Theme.sleep[0])
+                Text("Efor ").foregroundStyle(.secondary) + Text(day?.strain.oneDecimal ?? "–").foregroundStyle(Theme.strain[0])
             }
             .font(.system(size: 12, weight: .medium))
         }
@@ -80,16 +80,16 @@ private struct RecoveryPage: View {
                 if let day {
                     Text(Insights.headline(day).title).font(.headline)
                     row("HRV", day.raw.hrv.map { "\(Int($0)) ms" })
-                    row("Resting HR", day.raw.restingHR.map { "\(Int($0)) bpm" })
-                    row("Resp. rate", day.raw.respiratoryRate?.oneDecimal)
+                    row("Dinlenme Nabzı", day.raw.restingHR.map { "\(Int($0)) atım/dk" })
+                    row("Solunum", day.raw.respiratoryRate?.oneDecimal)
                     let target = ScoreEngine.strainTarget(recovery: day.recovery)
-                    row("Strain target", "\(Int(target.lowerBound))–\(Int(target.upperBound))")
+                    row("Efor hedefi", "\(Int(target.lowerBound))–\(Int(target.upperBound))")
                 } else {
-                    Text("Wear your watch to sleep to get your first Recovery.").font(.footnote)
+                    Text("İlk Toparlanma skorun için saatini takarak uyu.").font(.footnote)
                 }
             }
         }
-        .navigationTitle("Recovery")
+        .navigationTitle("Toparlanma")
     }
 }
 
@@ -104,11 +104,11 @@ private struct StrainPage: View {
             }
             .frame(width: 100, height: 100)
             if let day {
-                row("Zones 4–5", (day.zoneMinutes[4...5].reduce(0, +) * 60).hoursMinutes)
-                row("Steps", day.raw.steps.formatted(.number.precision(.fractionLength(0))))
+                row("Bölge 4–5", (day.zoneMinutes[4...5].reduce(0, +) * 60).hoursMinutes)
+                row("Adım", day.raw.steps.formatted(.number.precision(.fractionLength(0))))
             }
         }
-        .navigationTitle("Strain")
+        .navigationTitle("Efor")
     }
 }
 
@@ -119,15 +119,15 @@ private struct SleepPage: View {
         VStack(alignment: .leading, spacing: 8) {
             if let day, let sleep = day.raw.sleep {
                 Text(sleep.asleep.hoursMinutes).font(.system(size: 34, weight: .bold, design: .rounded))
-                Text("of \(day.sleepNeed.hoursMinutes) needed").font(.footnote).foregroundStyle(.secondary)
-                row("Performance", day.sleepPerformance.map { "\($0.percent)%" })
-                row("Deep + REM", sleep.restorativeShare.map { "\(Int($0 * 100))%" })
+                Text("gereken \(day.sleepNeed.hoursMinutes) hedefin").font(.footnote).foregroundStyle(.secondary)
+                row("Performans", day.sleepPerformance.map { "%\($0.percent)" })
+                row("Derin + REM", sleep.restorativeShare.map { "%\(Int($0 * 100))" })
             } else {
-                Text("No sleep recorded last night.").font(.footnote)
+                Text("Dün gece uyku kaydedilmedi.").font(.footnote)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .navigationTitle("Sleep")
+        .navigationTitle("Uyku")
     }
 }
 
