@@ -1,8 +1,10 @@
 import SwiftUI
+import UniformTypeIdentifiers
 
 struct OnboardingView: View {
     @Environment(MetricsStore.self) private var store
     @State private var connecting = false
+    @State private var showImporter = false
 
     private let features: [(String, String, String)] = [
         ("heart.text.square", "Recovery", "Daily readiness from overnight HRV, resting heart rate and sleep."),
@@ -54,6 +56,18 @@ struct OnboardingView: View {
 
                     VStack(spacing: 12) {
                         Button {
+                            showImporter = true
+                        } label: {
+                            Label(store.isImporting ? "Importing…" : "Import Apple Health (.zip / .xml)", systemImage: "square.and.arrow.down")
+                                .font(.headline)
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, 6)
+                        }
+                        .buttonStyle(.glassProminent)
+                        .tint(Theme.green.opacity(0.8))
+                        .disabled(store.isImporting || connecting)
+
+                        Button {
                             connecting = true
                             store.source = .health
                             Task {
@@ -67,9 +81,8 @@ struct OnboardingView: View {
                                 .frame(maxWidth: .infinity)
                                 .padding(.vertical, 6)
                         }
-                        .buttonStyle(.glassProminent)
-                        .tint(Theme.green.opacity(0.8))
-                        .disabled(!HealthKitSource.isAvailable || connecting)
+                        .buttonStyle(.glass)
+                        .disabled(!HealthKitSource.isAvailable || connecting || store.isImporting)
 
                         Button {
                             store.source = .demo
@@ -82,6 +95,13 @@ struct OnboardingView: View {
                         }
                         .buttonStyle(.glass)
 
+                        if let error = store.errorMessage {
+                            Text(error)
+                                .font(.caption)
+                                .foregroundStyle(.red)
+                                .multilineTextAlignment(.center)
+                        }
+
                         Text("Pulsr is not a medical device and does not diagnose anything.")
                             .font(.caption)
                             .foregroundStyle(.tertiary)
@@ -92,6 +112,11 @@ struct OnboardingView: View {
                 .padding(.horizontal, 22)
             }
             .scrollIndicators(.hidden)
+        }
+        .fileImporter(isPresented: $showImporter, allowedContentTypes: [.zip, .xml]) { result in
+            if case .success(let url) = result {
+                Task { await store.importHealthExport(from: url) }
+            }
         }
     }
 }
