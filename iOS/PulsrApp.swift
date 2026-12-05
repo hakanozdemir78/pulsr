@@ -35,10 +35,10 @@ struct RootView: View {
         ZStack {
             if store.hasOnboarded {
                 TabView {
-                    Tab("Today", systemImage: "circle.circle") { NavigationStack { TodayView().routes() } }
-                    Tab("Trends", systemImage: "chart.xyaxis.line") { NavigationStack { TrendsView().routes() } }
-                    Tab("Journal", systemImage: "book.closed") { NavigationStack { JournalView().routes() } }
-                    Tab("Coach", systemImage: "sparkles") { NavigationStack { CoachView() } }
+                    Tab("Bugün", systemImage: "circle.circle") { NavigationStack { TodayView().routes() } }
+                    Tab("Trendler", systemImage: "chart.xyaxis.line") { NavigationStack { TrendsView().routes() } }
+                    Tab("Günlük", systemImage: "book.closed") { NavigationStack { JournalView().routes() } }
+                    Tab("Koç", systemImage: "sparkles") { NavigationStack { CoachView() } }
                 }
                 .tabBarMinimizeBehavior(.onScrollDown)
                 .tint(.primary)
@@ -52,9 +52,9 @@ struct RootView: View {
                     VStack(spacing: 14) {
                         ProgressView()
                             .controlSize(.large)
-                        Text("Importing Apple Health…")
+                        Text("Apple Sağlık verileri aktarılıyor…")
                             .font(.headline)
-                        Text("This can take a few seconds for large exports.")
+                        Text("Büyük dışa aktarma dosyaları birkaç saniye sürebilir.")
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
