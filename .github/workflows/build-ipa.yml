@@ -1,0 +1,63 @@
+name: Build Pulsr IPA
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-26
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Show Xcode and SDKs
+        run: |
+          xcodebuild -version
+          xcodebuild -showsdks
+
+      - name: Build Pulsr (Release, unsigned)
+        run: |
+          xcodebuild \
+            -project Pulsr.xcodeproj \
+            -scheme Pulsr \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO \
+            DEVELOPMENT_TEAM="" \
+            BUNDLE_ID_PREFIX="com.pulsr.sideload" \
+            build
+
+      - name: Package IPAs with embedded HealthKit entitlements
+        run: |
+          set -euo pipefail
+          APP_PATH="build/Build/Products/Release-iphoneos/Pulsr.app"
+          test -d "$APP_PATH"
+          ls -la "$APP_PATH"
+
+          # Variant 1: Full IPA (with Watch app if built)
+          mkdir -p pkg_full/Payload
+          cp -R "$APP_PATH" pkg_full/Payload/Pulsr.app
+          if [ -d "pkg_full/Payload/Pulsr.app/Watch/PulsrWatch.app" ]; then
+            codesign --force --sign - --entitlements Watch/PulsrWatch.entitlements pkg_full/Payload/Pulsr.app/Watch/PulsrWatch.app
+          fi
+          codesign --force --sign - --entitlements iOS/Resources/Pulsr.entitlements pkg_full/Payload/Pulsr.app
+          codesign -d --entitlements :- pkg_full/Payload/Pulsr.app
+          (cd pkg_full && zip -r -y ../Pulsr-with-watch.ipa Payload)
+
+          # Variant 2: iOS-only IPA (Watch app stripped for max Sideloadly compatibility)
+          mkdir -p pkg_ios/Payload
+          cp -R "$APP_PATH" pkg_ios/Payload/Pulsr.app
+          rm -rf pkg_ios/Payload/Pulsr.app/Watch
+          codesign --force --sign - --entitlements iOS/Resources/Pulsr.entitlements pkg_ios/Payload/Pulsr.app
+          (cd pkg_ios && zip -r -y ../Pulsr-iOS-only.ipa Payload)
+
+          ls -lh Pulsr-*.ipa
+
+      - name: Upload IPAs
+        uses: actions/upload-artifact@v4
+        with:
+          name: pulsr-ipas
+          path: Pulsr-*.ipa
