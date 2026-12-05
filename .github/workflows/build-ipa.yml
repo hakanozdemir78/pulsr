@@ -15,6 +15,93 @@ jobs:
           xcodebuild -version
           xcodebuild -showsdks
 
+      - name: Regenerate Xcode project with XcodeGen
+        run: |
+          brew install xcodegen
+          xcodegen generate
+
+      - name: Run HealthExportSource ZIP + XML self-test
+        run: |
+          cat << 'EOF' > /tmp/make_test_zip.py
+          import zipfile, datetime
+
+          now = datetime.datetime.now(datetime.timezone.utc).astimezone()
+          today = now.replace(hour=0, minute=0, second=0, microsecond=0)
+          tz = now.strftime('%z') or '+0000'
+          fmt = lambda dt: dt.strftime('%Y-%m-%d %H:%M:%S ') + tz
+
+          s0 = today.replace(hour=0, minute=0)
+          s1 = today.replace(hour=2, minute=0)
+          s2 = today.replace(hour=4, minute=0)
+          s3 = today.replace(hour=6, minute=0)
+          s4 = today.replace(hour=7, minute=0)
+          day_hr = today.replace(hour=10, minute=0)
+          wo_start = today.replace(hour=11, minute=0)
+          wo_end = today.replace(hour=11, minute=45)
+
+          xml = f'''<?xml version="1.0" encoding="UTF-8"?>
+          <HealthData locale="en_US">
+            <Me HKCharacteristicTypeIdentifierDateOfBirth="1995-03-10" HKCharacteristicTypeIdentifierBiologicalSex="HKBiologicalSexMale"/>
+            <Record type="HKCategoryTypeIdentifierSleepAnalysis" sourceName="Apple Watch" value="HKCategoryValueSleepAnalysisAsleepDeep" startDate="{fmt(s0)}" endDate="{fmt(s1)}"/>
+            <Record type="HKCategoryTypeIdentifierSleepAnalysis" sourceName="Apple Watch" value="HKCategoryValueSleepAnalysisAsleepCore" startDate="{fmt(s1)}" endDate="{fmt(s2)}"/>
+            <Record type="HKCategoryTypeIdentifierSleepAnalysis" sourceName="Apple Watch" value="HKCategoryValueSleepAnalysisAsleepREM" startDate="{fmt(s2)}" endDate="{fmt(s3)}"/>
+            <Record type="HKCategoryTypeIdentifierSleepAnalysis" sourceName="Apple Watch" value="HKCategoryValueSleepAnalysisAwake" startDate="{fmt(s3)}" endDate="{fmt(s4)}"/>
+            <Record type="HKQuantityTypeIdentifierHeartRateVariabilitySDNN" sourceName="Apple Watch" unit="ms" value="62.5" startDate="{fmt(s1)}" endDate="{fmt(s1)}"/>
+            <Record type="HKQuantityTypeIdentifierRestingHeartRate" sourceName="Apple Watch" unit="count/min" value="54" startDate="{fmt(s4)}" endDate="{fmt(s4)}"/>
+            <Record type="HKQuantityTypeIdentifierRespiratoryRate" sourceName="Apple Watch" unit="count/min" value="14.2" startDate="{fmt(s1)}" endDate="{fmt(s1)}"/>
+            <Record type="HKQuantityTypeIdentifierOxygenSaturation" sourceName="Apple Watch" unit="%" value="0.98" startDate="{fmt(s1)}" endDate="{fmt(s1)}"/>
+            <Record type="HKQuantityTypeIdentifierAppleSleepingWristTemperature" sourceName="Apple Watch" unit="degC" value="36.4" startDate="{fmt(s2)}" endDate="{fmt(s2)}"/>
+            <Record type="HKQuantityTypeIdentifierVO2Max" sourceName="Apple Watch" unit="mL/min·kg" value="48.5" startDate="{fmt(day_hr)}" endDate="{fmt(day_hr)}"/>
+            <Record type="HKQuantityTypeIdentifierHeartRate" sourceName="Apple Watch" unit="count/min" value="72" startDate="{fmt(day_hr)}" endDate="{fmt(day_hr)}"/>
+            <Record type="HKQuantityTypeIdentifierStepCount" sourceName="Hakan Apple Watch" unit="count" value="4500" startDate="{fmt(day_hr)}" endDate="{fmt(day_hr)}"/>
+            <Record type="HKQuantityTypeIdentifierStepCount" sourceName="iPhone" unit="count" value="3000" startDate="{fmt(day_hr)}" endDate="{fmt(day_hr)}"/>
+            <Record type="HKQuantityTypeIdentifierActiveEnergyBurned" sourceName="Hakan Apple Watch" unit="kcal" value="520" startDate="{fmt(day_hr)}" endDate="{fmt(day_hr)}"/>
+            <Record type="HKQuantityTypeIdentifierActiveEnergyBurned" sourceName="iPhone" unit="kcal" value="200" startDate="{fmt(day_hr)}" endDate="{fmt(day_hr)}"/>
+            <Workout workoutActivityType="HKWorkoutActivityTypeRunning" duration="45" durationUnit="min" startDate="{fmt(wo_start)}" endDate="{fmt(wo_end)}">
+              <WorkoutStatistics type="HKQuantityTypeIdentifierActiveEnergyBurned" sum="310" unit="kcal"/>
+            </Workout>
+          </HealthData>
+          '''
+          with zipfile.ZipFile('/tmp/test_export.zip', 'w', compression=zipfile.ZIP_DEFLATED) as z:
+              z.writestr('apple_health_export/export.xml', xml.encode('utf-8'))
+          EOF
+          python3 /tmp/make_test_zip.py
+
+          cat << 'EOF' > /tmp/test_export.swift
+          import Foundation
+
+          protocol HealthDataSource {
+              func requestAuthorization() async throws
+              func loadDays(count: Int, detailedDays: Int) async throws -> [RawDay]
+              func profileHints() -> (age: Int?, sex: Sex?)
+          }
+
+          @main
+          struct TestRunner {
+              static func main() throws {
+                  let bundle = try HealthExportSource.importFile(at: URL(fileURLWithPath: "/tmp/test_export.zip"))
+                  precondition(bundle.days.count == 60, "Expected 60 days")
+                  precondition(bundle.sex == .male, "Expected male sex")
+                  precondition((bundle.age ?? 0) >= 30, "Expected age >= 30")
+                  let today = bundle.days.last!
+                  precondition(today.sleep != nil, "Expected sleep session")
+                  precondition(abs((today.hrv ?? 0) - 62.5) < 0.01, "Expected HRV 62.5")
+                  precondition(abs((today.restingHR ?? 0) - 54.0) < 0.01, "Expected RHR 54")
+                  precondition(abs((today.respiratoryRate ?? 0) - 14.2) < 0.01, "Expected resp 14.2")
+                  precondition(abs((today.spo2 ?? 0) - 0.98) < 0.001, "Expected spo2 0.98")
+                  precondition(abs((today.wristTemperature ?? 0) - 36.4) < 0.01, "Expected temp 36.4")
+                  precondition(abs((today.vo2Max ?? 0) - 48.5) < 0.01, "Expected vo2 48.5")
+                  precondition(today.heartRate.count == 1 && abs(today.heartRate[0].bpm - 72.0) < 0.01, "Expected 1 HR point")
+                  precondition(abs(today.steps - 4500.0) < 0.01, "Expected deduped Watch steps 4500")
+                  precondition(abs(today.activeEnergy - 520.0) < 0.01, "Expected deduped Watch energy 520")
+                  precondition(today.workouts.count == 1 && abs((today.workouts[0].energyKcal ?? 0) - 310.0) < 0.01, "Expected workout")
+                  print("HealthExportSource self-test PASSED")
+              }
+          }
+          EOF
+          swiftc -parse-as-library Shared/Models.swift Shared/HealthExportSource.swift /tmp/test_export.swift -o /tmp/test_export
+          /tmp/test_export
+
       - name: Build Pulsr (Release, unsigned)
         run: |
           xcodebuild \
