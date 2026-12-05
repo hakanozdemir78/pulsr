@@ -7,7 +7,7 @@ struct StressView: View {
     @Environment(MetricsStore.self) private var store
 
     var body: some View {
-        DetailScaffold(title: "Stress Monitor", accent: Theme.stress[1]) {
+        DetailScaffold(title: "Stres Monitörü", accent: Theme.stress[1]) {
             if let d = store.selected {
                 let current = d.latestStress ?? 0
                 StressGauge(value: current, updated: d.stress.last?.date)
@@ -15,18 +15,18 @@ struct StressView: View {
                     .padding(.top, 10)
                 GlassCard {
                     VStack(alignment: .leading, spacing: 12) {
-                        Eyebrow(text: "Through the day")
+                        Eyebrow(text: "Gün boyunca")
                         Chart {
                             ForEach(d.raw.workouts) { w in
-                                RectangleMark(xStart: .value("Start", w.start), xEnd: .value("End", w.end))
+                                RectangleMark(xStart: .value("Başlangıç", w.start), xEnd: .value("Bitiş", w.end))
                                     .foregroundStyle(Theme.strain[0].opacity(0.14))
                             }
                             if let sleep = d.raw.sleep {
-                                RectangleMark(xStart: .value("Start", max(sleep.start, d.date)), xEnd: .value("End", sleep.end))
+                                RectangleMark(xStart: .value("Başlangıç", max(sleep.start, d.date)), xEnd: .value("Bitiş", sleep.end))
                                     .foregroundStyle(Color.primary.opacity(0.05))
                             }
                             ForEach(d.stress) { p in
-                                LineMark(x: .value("Time", p.date), y: .value("Stress", p.level))
+                                LineMark(x: .value("Saat", p.date), y: .value("Stres", p.level))
                                     .interpolationMethod(.catmullRom)
                                     .lineStyle(StrokeStyle(lineWidth: 2.2))
                                     .foregroundStyle(LinearGradient(colors: Theme.stress, startPoint: .bottom, endPoint: .top))
@@ -34,14 +34,14 @@ struct StressView: View {
                         }
                         .chartYScale(domain: 0...3)
                         .chartYAxis { AxisMarks(values: [0, 1, 2, 3]) { _ in AxisGridLine().foregroundStyle(Color.primary.opacity(0.08)); AxisValueLabel() } }
-                        .chartXAxis { AxisMarks(values: .stride(by: .hour, count: 4)) { _ in AxisValueLabel(format: .dateTime.hour()) } }
+                        .chartXAxis { AxisMarks(values: .stride(by: .hour, count: 4)) { _ in AxisValueLabel(format: .dateTime.hour().locale(Locale(identifier: "tr_TR"))) } }
                         .frame(height: 190)
                     }
                 }
                 InsightCallout(text: Insights.stressSummary(d))
                 GlassCard {
                     VStack(alignment: .leading, spacing: 12) {
-                        Eyebrow(text: "Total day")
+                        Eyebrow(text: "Günün dağılımı")
                         let total = Double(max(d.stress.count, 1))
                         let shares = [d.stress.filter { $0.level < 1 }.count, d.stress.filter { (1..<2).contains($0.level) }.count, d.stress.filter { $0.level >= 2 }.count]
                             .map { Double($0) / total }
@@ -56,7 +56,7 @@ struct StressView: View {
                         HStack {
                             ForEach(0..<3) { i in
                                 VStack(alignment: .leading, spacing: 2) {
-                                    Text(["LOW", "MEDIUM", "HIGH"][i]).font(.caption2.weight(.bold)).tracking(1).foregroundStyle(Theme.stress[i])
+                                    Text(["DÜŞÜK", "ORTA", "YÜKSEK"][i]).font(.caption2.weight(.bold)).tracking(1).foregroundStyle(Theme.stress[i])
                                     Text("\(Int(shares[i] * 100))%").font(.system(.callout, design: .rounded).weight(.semibold))
                                 }
                                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -88,11 +88,11 @@ struct StressGauge: View {
                 .rotationEffect(.degrees(-135 + 270 * value / 3))
             VStack(spacing: 2) {
                 BigNumber(text: value.oneDecimal, size: 56)
-                Text(StressLevel(value).rawValue.uppercased())
+                Text(StressLevel(value).rawValue.trUppercased)
                     .font(.headline).tracking(1.5)
                     .foregroundStyle(Theme.stressColor(value))
                 if let updated {
-                    Text("Last updated \(updated.shortTime)").font(.caption).foregroundStyle(.secondary)
+                    Text("Son güncelleme \(updated.shortTime)").font(.caption).foregroundStyle(.secondary)
                 }
             }
         }
@@ -107,7 +107,7 @@ struct BodyAgeView: View {
     @Environment(MetricsStore.self) private var store
 
     var body: some View {
-        DetailScaffold(title: "Healthspan", accent: Theme.green) {
+        DetailScaffold(title: "Sağlık Ömrü", accent: Theme.green) {
             if let age = store.bodyAge {
                 ZStack {
                     HaloOrb(palette: .recovery(80), energy: 0.3, speed: 0.45)
@@ -116,8 +116,8 @@ struct BodyAgeView: View {
                         .opacity(0.9)
                     VStack(spacing: 6) {
                         BigNumber(text: age.bodyAge.oneDecimal, size: 60)
-                        Text("BODY AGE").font(.headline).tracking(2).foregroundStyle(Color.primary.opacity(0.8))
-                        Text(age.difference <= 0 ? "\(abs(age.difference).oneDecimal) years younger" : "\(age.difference.oneDecimal) years older")
+                        Text("VÜCUT YAŞI").font(.headline).tracking(2).foregroundStyle(Color.primary.opacity(0.8))
+                        Text(age.difference <= 0 ? "\(abs(age.difference).oneDecimal) yıl daha genç" : "\(age.difference.oneDecimal) yıl daha yaşlı")
                             .font(.subheadline.weight(.semibold))
                             .foregroundStyle(age.difference <= 0 ? Theme.green : Theme.hurts)
                     }
@@ -127,9 +127,9 @@ struct BodyAgeView: View {
                 GlassCard {
                     VStack(alignment: .leading, spacing: 4) {
                         HStack {
-                            Eyebrow(text: "What moves it")
+                            Eyebrow(text: "Etkileyen faktörler")
                             Spacer()
-                            Text("YEARS").font(.caption2.weight(.bold)).tracking(1).foregroundStyle(.secondary)
+                            Text("YIL").font(.caption2.weight(.bold)).tracking(1).foregroundStyle(.secondary)
                         }
                         .padding(.bottom, 6)
                         ForEach(age.factors) { f in
@@ -138,11 +138,11 @@ struct BodyAgeView: View {
                     }
                 }
                 InsightCallout(text: bodyAgeText(age))
-                Text("Body Age is an estimate built from published population norms for VO₂ max, resting heart rate, HRV, sleep and activity. It is a motivational trend, not a medical measurement.")
+                Text("Vücut Yaşı; VO₂ max, dinlenme nabzı, HRV, uyku ve aktivite için yayımlanmış toplum normlarından hesaplanan bir tahmindir. Tıbbi bir ölçüm değil, motivasyon amaçlı bir trend göstergesidir.")
                     .font(.caption).foregroundStyle(.tertiary)
                     .padding(.horizontal, 6)
             } else {
-                GlassCard { Text("Body Age needs at least a week of data.").foregroundStyle(.secondary) }
+                GlassCard { Text("Vücut Yaşı için en az bir haftalık veri gerekir.").foregroundStyle(.secondary) }
                     .padding(.top, 60)
             }
         }
@@ -150,11 +150,11 @@ struct BodyAgeView: View {
 
     private func bodyAgeText(_ age: BodyAgeResult) -> String {
         guard let worst = age.factors.last, worst.years > 0.3 else {
-            return "Every factor is working in your favor. Keep your current habits to hold this Body Age."
+            return "Tüm faktörler lehine çalışıyor. Bu Vücut Yaşını korumak için mevcut alışkanlıklarına devam et."
         }
         let best = age.factors.first
-        var text = "\(worst.name) is adding \(worst.years.oneDecimal) years — the biggest lever you have right now."
-        if let best, best.years < 0 { text += " \(best.name) is your strongest asset (\(best.years.oneDecimal) years)." }
+        var text = "\(worst.name) vücut yaşını \(worst.years.oneDecimal) yıl artırıyor — şu an odaklanabileceğin en büyük alan bu."
+        if let best, best.years < 0 { text += " \(best.name) en güçlü yönün (\(best.years.oneDecimal) yıl)." }
         return text
     }
 }
