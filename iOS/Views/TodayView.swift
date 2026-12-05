@@ -1,9 +1,11 @@
 import SwiftUI
 import Charts
+import UniformTypeIdentifiers
 
 struct TodayView: View {
     @Environment(MetricsStore.self) private var store
     @State private var showSettings = false
+    @State private var showImporter = false
 
     var body: some View {
         let day = store.selected
@@ -33,6 +35,11 @@ struct TodayView: View {
         .background { AuroraBackground(accent: Theme.recoveryColor(day?.recovery)) }
         .toolbar(.hidden, for: .navigationBar)
         .sheet(isPresented: $showSettings) { SettingsView() }
+        .fileImporter(isPresented: $showImporter, allowedContentTypes: [.zip, .xml]) { result in
+            if case .success(let url) = result {
+                Task { await store.importHealthExport(from: url) }
+            }
+        }
     }
 
     // MARK: Header
@@ -67,10 +74,20 @@ struct TodayView: View {
             }
             Spacer()
 
-            Image(systemName: store.source == .demo ? "sparkles.rectangle.stack" : "applewatch")
-                .font(.title3)
-                .frame(width: 40, height: 40)
-                .glassEffect(.regular, in: .circle)
+            if store.source == .imported {
+                Button { showImporter = true } label: {
+                    Image(systemName: "arrow.down.doc")
+                        .font(.title3)
+                        .frame(width: 40, height: 40)
+                }
+                .buttonStyle(.glass)
+                .buttonBorderShape(.circle)
+            } else {
+                Image(systemName: store.source == .demo ? "sparkles.rectangle.stack" : "applewatch")
+                    .font(.title3)
+                    .frame(width: 40, height: 40)
+                    .glassEffect(.regular, in: .circle)
+            }
         }
         .padding(.top, 6)
     }
@@ -257,8 +274,17 @@ struct TodayView: View {
         GlassCard {
             VStack(alignment: .leading, spacing: 10) {
                 Text("No data yet").font(.title3.weight(.semibold))
-                Text(store.errorMessage ?? "Wear your Apple Watch through the day and to bed, then pull to refresh.")
+                Text(store.errorMessage ?? "Import an Apple Health export (.zip / .xml) or wear your Apple Watch and pull to refresh.")
                     .foregroundStyle(.secondary)
+                Button {
+                    showImporter = true
+                } label: {
+                    Label(store.isImporting ? "Importing…" : "Import Apple Health (.zip / .xml)", systemImage: "square.and.arrow.down")
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.glassProminent)
+                .tint(Theme.green.opacity(0.8))
+                .disabled(store.isImporting)
                 Button("Use demo data") { store.source = .demo }.buttonStyle(.glass)
             }
         }
