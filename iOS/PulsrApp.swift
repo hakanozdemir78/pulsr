@@ -17,6 +17,9 @@ struct PulsrApp: App {
                 .onChange(of: scenePhase) { _, phase in
                     if phase == .active, store.hasOnboarded { Task { await store.load() } }
                 }
+                .onOpenURL { url in
+                    Task { await store.importHealthExport(from: url) }
+                }
         }
     }
 }
@@ -29,17 +32,36 @@ struct RootView: View {
     @Environment(MetricsStore.self) private var store
 
     var body: some View {
-        if store.hasOnboarded {
-            TabView {
-                Tab("Today", systemImage: "circle.circle") { NavigationStack { TodayView().routes() } }
-                Tab("Trends", systemImage: "chart.xyaxis.line") { NavigationStack { TrendsView().routes() } }
-                Tab("Journal", systemImage: "book.closed") { NavigationStack { JournalView().routes() } }
-                Tab("Coach", systemImage: "sparkles") { NavigationStack { CoachView() } }
+        ZStack {
+            if store.hasOnboarded {
+                TabView {
+                    Tab("Today", systemImage: "circle.circle") { NavigationStack { TodayView().routes() } }
+                    Tab("Trends", systemImage: "chart.xyaxis.line") { NavigationStack { TrendsView().routes() } }
+                    Tab("Journal", systemImage: "book.closed") { NavigationStack { JournalView().routes() } }
+                    Tab("Coach", systemImage: "sparkles") { NavigationStack { CoachView() } }
+                }
+                .tabBarMinimizeBehavior(.onScrollDown)
+                .tint(.primary)
+            } else {
+                OnboardingView()
             }
-            .tabBarMinimizeBehavior(.onScrollDown)
-            .tint(.primary)
-        } else {
-            OnboardingView()
+
+            if store.isImporting {
+                ZStack {
+                    Color.black.opacity(0.45).ignoresSafeArea()
+                    VStack(spacing: 14) {
+                        ProgressView()
+                            .controlSize(.large)
+                        Text("Importing Apple Health…")
+                            .font(.headline)
+                        Text("This can take a few seconds for large exports.")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                    .padding(24)
+                    .glassEffect(.regular, in: .rect(cornerRadius: 24))
+                }
+            }
         }
     }
 }
