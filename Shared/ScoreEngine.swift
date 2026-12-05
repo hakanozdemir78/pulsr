@@ -237,29 +237,29 @@ enum ScoreEngine {
         let rhrs = recent.compactMap(\.raw.restingHR)
         if !rhrs.isEmpty {
             let rhr = rhrs.reduce(0, +) / Double(rhrs.count)
-            factors.append(.init(name: "Resting Heart Rate", value: "\(Int(rhr.rounded())) bpm", years: ((rhr - 62) * 0.15).clamped(-3, 4)))
+            factors.append(.init(name: "Dinlenme Nabzı", value: "\(Int(rhr.rounded())) atım/dk", years: ((rhr - 62) * 0.15).clamped(-3, 4)))
         }
         let hrvs = recent.compactMap(\.raw.hrv)
         if !hrvs.isEmpty {
             let hrv = hrvs.reduce(0, +) / Double(hrvs.count)
             let norm = max(55 - 0.6 * (age - 20), 20)
-            factors.append(.init(name: "Heart Rate Variability", value: "\(Int(hrv.rounded())) ms", years: (-(hrv - norm) * 0.06).clamped(-3, 3)))
+            factors.append(.init(name: "Kalp Hızı Değişkenliği", value: "\(Int(hrv.rounded())) ms", years: (-(hrv - norm) * 0.06).clamped(-3, 3)))
         }
         let sleeps = recent.compactMap { $0.raw.sleep?.asleep }.map { $0 / 3600 }
         if !sleeps.isEmpty {
             let avg = sleeps.reduce(0, +) / Double(sleeps.count)
-            factors.append(.init(name: "Sleep Duration", value: String(format: "%.1f h", avg), years: avg < 7 ? (7 - avg) * 1.2 : -0.5))
+            factors.append(.init(name: "Uyku Süresi", value: String(format: "%.1f sa", avg), years: avg < 7 ? (7 - avg) * 1.2 : -0.5))
         }
         let consistency = recent.compactMap(\.sleepConsistency)
         if !consistency.isEmpty {
             let c = consistency.reduce(0, +) / Double(consistency.count)
-            factors.append(.init(name: "Sleep Consistency", value: "\(Int(c * 100)) %", years: (0.8 - c) * 4))
+            factors.append(.init(name: "Uyku Tutarlılığı", value: "%\(Int(c * 100))", years: (0.8 - c) * 4))
         }
         let steps = recent.map(\.raw.steps)
         let avgSteps = steps.reduce(0, +) / Double(steps.count)
-        factors.append(.init(name: "Daily Steps", value: avgSteps.formatted(.number.precision(.fractionLength(0))), years: (-(avgSteps - 7000) / 1000 * 0.25).clamped(-1.5, 2)))
+        factors.append(.init(name: "Günlük Adım", value: avgSteps.formatted(.number.precision(.fractionLength(0))), years: (-(avgSteps - 7000) / 1000 * 0.25).clamped(-1.5, 2)))
         let zone2 = recent.map { $0.zoneMinutes[2...3].reduce(0, +) }.reduce(0, +) / Double(recent.count) * 7
-        factors.append(.init(name: "Zone 2–3 per week", value: "\(Int(zone2)) min", years: (-(zone2 - 150) / 60 * 0.4).clamped(-2, 2)))
+        factors.append(.init(name: "Haftalık Bölge 2–3", value: "\(Int(zone2)) dk", years: (-(zone2 - 150) / 60 * 0.4).clamped(-2, 2)))
 
         let delta = factors.map(\.years).reduce(0, +).clamped(-12, 12)
         return BodyAgeResult(chronological: age, bodyAge: age + delta, factors: factors.sorted { $0.years < $1.years })
